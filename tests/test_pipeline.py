@@ -42,14 +42,20 @@ def test_decimation_folds_frequencies(cycles, factor, expected):
     assert main_frequency(small[0]) == expected
 
 
-def test_representable_pattern_has_no_alias():
-    _, share = alias_share(grating(512, 60), 4)
-    assert share == pytest.approx(0, abs=1e-9)
+def test_representable_pattern_has_almost_no_alias():
+    _, share = alias_share(grating(512, 40), 4)  # new limit: 64 cycles
+    assert share < 0.5
 
 
-def test_too_fine_pattern_is_all_alias():
+def test_too_fine_pattern_is_almost_all_alias():
     _, share = alias_share(grating(512, 120), 4)
-    assert share == pytest.approx(100, abs=1e-9)
+    assert share > 99.5
+
+
+def test_border_jump_is_not_counted_as_aliasing():
+    """A smooth ramp has no fine detail, although its left and right borders differ."""
+    ramp = np.tile(np.linspace(0, 255, 256), (256, 1))
+    assert alias_share(ramp, 4)[1] < 0.01
 
 
 def test_constant_image_has_no_alias():

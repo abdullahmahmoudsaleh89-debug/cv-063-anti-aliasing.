@@ -116,12 +116,18 @@ def split_at_nyquist(image, factor):
     """Split an image with the DFT into (representable, too fine) parts.
 
     representable: |fx| and |fy| both below 1/(2s).  too fine: everything else.
+
+    The DFT treats the image as periodic, so a jump between opposite borders
+    would count as fine detail. The image is therefore mirrored to twice its
+    size first, which is also the border rule used by gaussian_blur().
     """
     image = np.asarray(image, dtype=np.float64)
-    fy = np.abs(np.fft.fftfreq(image.shape[0]))[:, None]
-    fx = np.abs(np.fft.fftfreq(image.shape[1]))[None, :]
+    rows, cols = image.shape
+    mirrored = np.pad(image, ((0, rows), (0, cols)), mode="symmetric")
+    fy = np.abs(np.fft.fftfreq(2 * rows))[:, None]
+    fx = np.abs(np.fft.fftfreq(2 * cols))[None, :]
     keep = np.maximum(fy, fx) < 1 / (2 * factor)
-    low = np.fft.ifft2(np.fft.fft2(image) * keep).real
+    low = np.fft.ifft2(np.fft.fft2(mirrored) * keep).real[:rows, :cols]
     return low, image - low
 
 
