@@ -1,36 +1,16 @@
 # Study guide
 
-## 1. Requirements and where they are met
+Use this file to prepare the 5-minute demo. The theory with page references is in
+[COURSE_ALIGNMENT.md](COURSE_ALIGNMENT.md).
 
-| Requirement | Source | Where | Check |
-| --- | --- | --- | --- |
-| 6 USC-SIPI images with fine patterns | Brief CV-063 | `src/config.py`, `data/download_data.py` | `results/dataset_summary.csv` |
-| Down-sample by 2, 4, 8 with and without a Gaussian | Brief, method 1 | `run_pipeline` in `src/model.py` | `test_decimation_folds_frequencies` |
-| σ from the Nyquist rule, and other values | Brief, method 2 | `nyquist_sigma`, `src/train.py` | `results/sigma_sweep.csv` |
-| Up-sample back and compare | Brief, method 3 | `upsample`, `src/evaluate.py` | `test_upsampling_keeps_samples_in_place` |
-| PSNR and SSIM table | Brief, results | `src/metrics.py` | `results/metrics_summary.csv`, compared with scikit-image in the tests |
-| FFT magnitude before and after | Brief, results | `src/features.py` | `results/spectra_*.png` |
-| Visual examples of moiré | Brief, results | `plot_moire` in `src/evaluate.py` | `results/moire_examples.png` |
-| Baseline kept for comparison, no leakage | Assignment, §1 and §4 | methods `none`, `nyquist`, `tuned` | `test_tuning_never_uses_the_held_out_image` |
-| Two-page PDF, 11 pt, A4 | Assignment, §3 | `src/generate_report.py`, `report/report.pdf` | the script stops if there are more than 2 pages |
+## 0. Demo in five minutes
 
-## 2. Formulas
+1. `python src/demo_aliasing.py`: folding measured against the formula, and the ring image (`results/synthetic_zone_plate.png`).
+2. `python src/evaluate.py`: the final table on the real images.
+3. Open `results/report_figure.png`: three bars become one or two false bars without the filter.
+4. Open `results/sigma_curves.png`: more smoothing lowers aliasing, but PSNR peaks near 0.3s.
 
-| Idea | Formula | Lecture |
-| --- | --- | --- |
-| Nyquist criterion | fs ≥ 2 fmax | L1, §1.2 |
-| Folding | f appears at \|fs − f\| (for fs/2 < f < fs) | L1, Question 1.3 |
-| 2-D DFT | I(u,v) = 1/(Ncols·Nrows) Σ I(x,y) exp(−i2π(xu/Ncols + yv/Nrows)) | L1, §1.6 |
-| Convolution theorem | convolution in the image = multiplication in the DFT | L1, §1.6 |
-| Gaussian smoothing | G_σ(x) ∝ exp(−x²/(2σ²)), separable | L2 |
-| Gaussian gain | H(f) = exp(−2π²σ²f²) | added: the Fourier transform of G_σ |
-| PSNR | 10 log10(255² / MSE) | added |
-| SSIM | Wang et al., 2004 | added |
-
-The lectures state the Nyquist criterion but give no formula for σ. The rule σ = s/2 is this project's choice, derived in
-`nyquist_sigma`.
-
-## 3. Worked example
+## 1. Worked example
 
 An image has 512 pixels per row and stripes with 120 cycles. Keep every 4th pixel.
 
@@ -41,7 +21,7 @@ An image has 512 pixels per row and stripes with 120 cycles. Keep every 4th pixe
 
 `python src/demo_aliasing.py` prints steps 1 and 2 with measured values.
 
-## 4. Questions to prepare for the demo
+## 2. Questions about the method
 
 1. **What is aliasing?** A pattern finer than two pixels per period cannot be stored, so it appears as a coarser pattern
    that does not exist.
@@ -49,7 +29,7 @@ An image has 512 pixels per row and stripes with 120 cycles. Keep every 4th pixe
    content, so no filter can separate them.
 3. **Why a Gaussian and not an ideal low-pass filter?** The ideal filter cuts exactly at the limit but creates ringing
    near edges. The Gaussian has no ringing, but it leaves a little aliasing and blurs some real detail.
-4. **Why σ = s/2?** See section 2 and `nyquist_sigma`: it removes 99.3 % of the amplitude at 1/s, the frequency that
+4. **Why σ = s/2?** See [COURSE_ALIGNMENT.md](COURSE_ALIGNMENT.md), section 4: it removes 99.3 % of the amplitude at 1/s, the frequency that
    gives the widest moiré stripes.
 5. **What happens if σ is too small or too large?** Too small leaves aliasing. Too large removes detail that the small
    image could have kept.
@@ -60,7 +40,7 @@ An image has 512 pixels per row and stripes with 120 cycles. Keep every 4th pixe
 8. **Why mirror the image before the DFT split?** The DFT repeats the image. Without mirroring, the jump between the left
    and right borders would be counted as fine detail.
 
-## 5. Questions about the results
+## 3. Questions about the results
 
 1. **Did the Nyquist σ win?** It gives the least aliasing for every s (for example 30.3 % to 2.6 % at s = 4). It does not
    give the best PSNR or SSIM, because it also weakens real detail below the limit (gain 0.29 at the limit).
