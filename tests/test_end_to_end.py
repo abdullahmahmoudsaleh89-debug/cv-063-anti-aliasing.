@@ -46,9 +46,26 @@ def workspace(tmp_path, monkeypatch):
     return tmp_path
 
 
+def test_cksum_matches_the_unix_program():
+    assert download_data.cksum(b"123456789") == 930766865  # printf 123456789 | cksum
+    assert download_data.cksum(b"") == 4294967295
+
+
+def test_changed_image_is_rejected(workspace, monkeypatch):
+    """The synthetic images are not the official ones, so the real check must fail."""
+    archive = workspace / "misc.zip"
+    make_archive(archive, config.IMAGES)
+    monkeypatch.setattr(sys, "argv", ["download_data.py", "--zip", str(archive)])
+    with pytest.raises(SystemExit, match="Checksum differs"):
+        download_data.main()
+
+
 def test_full_run(workspace, monkeypatch, capsys):
     archive = workspace / "misc.zip"
     make_archive(archive, config.IMAGES)
+    with zipfile.ZipFile(archive) as content:
+        monkeypatch.setattr(download_data, "CHECKSUMS", {
+            stem: download_data.cksum(content.read(f"misc/{stem}.tiff")) for stem in config.IMAGES})
     monkeypatch.setattr(sys, "argv", ["download_data.py", "--zip", str(archive)])
     download_data.main()
     prepare_data.prepare()

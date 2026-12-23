@@ -21,6 +21,16 @@ IMAGES = {
     "5.3.02": ("Airport", "runway markings and small structures"),
 }
 
+# Official "cksum" values published at https://sipi.usc.edu/database/checksums.php
+CHECKSUMS = {
+    "ruler.512": 3474880593,
+    "5.1.13": 3183833270,
+    "4.2.03": 3944512653,
+    "5.2.09": 2449781192,
+    "5.2.10": 1594033806,
+    "5.3.02": 825310470,
+}
+
 # Down-sampling factors asked for in the brief.
 FACTORS = (2, 4, 8)
 
