@@ -14,6 +14,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.config import FACTORS, IMAGES, NYQUIST_RATIO, RESULTS_DIR, SIGMA_RATIOS  # noqa: E402
 from src.features import log_spectrum  # noqa: E402
+from src.metrics import psnr  # noqa: E402
 from src.model import run_pipeline  # noqa: E402
 from src.plotting import AQUA, BLUE, INK, MUTED, ORANGE, plt, show_grey, show_spectrum  # noqa: E402
 from src.prepare_data import load_all  # noqa: E402
@@ -54,7 +55,9 @@ def table_by_image(images):
     return rows
 
 
-def table_summary(rows):
+def table_summary(rows, skip=()):
+    """Mean over the images, optionally leaving some out."""
+    rows = [r for r in rows if r["image"] not in skip]
     summary = []
     for factor in FACTORS:
         for method in METHODS:
@@ -63,6 +66,26 @@ def table_summary(rows):
                             **{f"mean_{m}": round(float(np.mean([r[m] for r in group])), 4)
                                for m in MEASURES}})
     return summary
+
+
+def table_grid_position(image):
+    """Does the result depend on which pixel the sampling starts from?
+
+    The ruler has one-pixel lines every 16 pixels starting at pixel 0, so
+    keeping pixels 0, s, 2s, ... hits every line. Starting one pixel later
+    misses them all. np.roll moves the start without changing the pattern.
+    """
+    rows = []
+    for factor in FACTORS:
+        for start in (0, 1):
+            shifted = np.roll(image, (-start, -start), axis=(0, 1))
+            for method, ratio in (("none", 0.0), ("nyquist", NYQUIST_RATIO)):
+                result = run_pipeline(shifted, factor, ratio * factor)
+                rows.append({"factor": factor, "first_pixel": start, "method": method,
+                             "psnr": round(psnr(shifted, result.restored), 2),
+                             "mean_original": round(float(shifted.mean()), 1),
+                             "mean_small": round(float(result.small.mean()), 1)})
+    return rows
 
 
 # ---- figures --------------------------------------------------------------
@@ -140,17 +163,49 @@ def plot_moire(images, stems, factor=4, crop=48, filename="moire_examples.png"):
     plt.close(figure)
 
 
+def plot_report_figure(images, stem="5.1.13", factor=4, window=np.s_[44:156, 108:220]):
+    """One figure for the report: close-ups on top, their spectra below."""
+    image = images[stem]
+    limit = 1 / (2 * factor)
+    small_window = tuple(slice(part.start // factor, part.stop // factor) for part in window)
+    tuned = next(r["sigma_over_s"] for r in read_csv("sigma_tuned.csv")
+                 if r["image"] == stem and r["factor"] == factor)
+    ratios = (0.0, NYQUIST_RATIO, tuned)
+    small = [run_pipeline(image, factor, ratio * factor).small for ratio in ratios]
+    titles = [f"(a) Original {IMAGES[stem][0].lower()}", f"(b) 1/{factor}, no filter",
+              f"(c) 1/{factor}, σ = {ratios[1] * factor:g} (Nyquist)",
+              f"(d) 1/{factor}, σ = {ratios[2] * factor:g} (tuned)"]
+    spectra = [log_spectrum(picture) for picture in (image, *small)]
+    vmax = np.percentile(spectra[0], 99.9)
+    figure, axes = plt.subplots(2, 4, figsize=(10.4, 5.4), layout="constrained")
+    for column, picture in enumerate((image[window], *(s[small_window] for s in small))):
+        show_grey(axes[0, column], picture, titles[column])
+        extent = 0.5 if column == 0 else limit
+        show_spectrum(axes[1, column], spectra[column], "", vmax, extent)
+    axes[1, 0].add_patch(plt.Rectangle((-limit, -limit), 2 * limit, 2 * limit,
+                                       fill=False, edgecolor=ORANGE, linewidth=1.5))
+    axes[0, 0].set_ylabel("Close-up", color=INK)
+    axes[1, 0].set_ylabel("log FFT magnitude", color=INK)
+    figure.supxlabel("Spectrum axes: cycles / pixel of the original. Orange square: new Nyquist limit.",
+                     fontsize=10, color=MUTED)
+    figure.savefig(RESULTS_DIR / "report_figure.png", dpi=220)
+    plt.close(figure)
+
+
 def main():
     images = load_all()
     rows = table_by_image(images)
     summary = table_summary(rows)
     write_csv(RESULTS_DIR / "metrics_by_image.csv", rows)
     write_csv(RESULTS_DIR / "metrics_summary.csv", summary)
+    write_csv(RESULTS_DIR / "metrics_summary_without_ruler.csv", table_summary(rows, skip=("ruler.512",)))
+    write_csv(RESULTS_DIR / "ruler_grid_position.csv", table_grid_position(images["ruler.512"]))
 
     plot_sigma_curves()
     for stem in ("5.1.13", "4.2.03"):
         plot_spectra(images, stem)
     plot_moire(images, list(IMAGES))
+    plot_report_figure(images)
 
     print(f"{'s':>2} {'method':8} {'PSNR (dB)':>9} {'SSIM':>7} {'aliasing %':>10}")
     for row in summary:

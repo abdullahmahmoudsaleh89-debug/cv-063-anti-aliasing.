@@ -1,0 +1,7 @@
+image,name,height,width,original_mode,mean,std,energy_above_nyquist_x2_percent,energy_above_nyquist_x4_percent,energy_above_nyquist_x8_percent
+ruler.512,Ruler,512,512,L,226.94,79.8,58.56,84.36,96.94
+5.1.13,Resolution chart,256,256,L,225.91,75.75,7.33,21.53,55.53
+4.2.03,Mandrill,512,512,RGB,129.62,42.31,13.39,26.84,35.84
+5.2.09,Aerial,512,512,L,180.57,39.44,5.5,19.16,39.54
+5.2.10,Stream and bridge,512,512,L,113.8,54.74,4.1,10.08,17.59
+5.3.02,Airport,1024,1024,L,82.99,35.47,4.57,13.71,26.25

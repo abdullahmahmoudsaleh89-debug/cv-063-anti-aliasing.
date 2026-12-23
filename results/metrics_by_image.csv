@@ -1,0 +1,55 @@
+image,name,factor,method,sigma,psnr,ssim,alias_percent
+ruler.512,Ruler,2,none,0.0,11.93,0.7019,54.47
+ruler.512,Ruler,2,nyquist,1.0,12.93,0.5919,5.94
+ruler.512,Ruler,2,tuned,0.6,13.88,0.7195,28.28
+ruler.512,Ruler,4,none,0.0,6.63,0.3192,92.54
+ruler.512,Ruler,4,nyquist,2.0,11.13,0.3206,14.1
+ruler.512,Ruler,4,tuned,1.0,11.2,0.3954,56.86
+ruler.512,Ruler,8,none,0.0,3.49,0.1139,99.22
+ruler.512,Ruler,8,nyquist,4.0,10.46,0.2302,44.48
+ruler.512,Ruler,8,tuned,2.4,10.61,0.2108,76.67
+5.1.13,Resolution chart,2,none,0.0,20.15,0.8971,7.19
+5.1.13,Resolution chart,2,nyquist,1.0,19.52,0.8635,0.22
+5.1.13,Resolution chart,2,tuned,0.6,20.78,0.9002,2.03
+5.1.13,Resolution chart,4,none,0.0,15.34,0.7507,21.06
+5.1.13,Resolution chart,4,nyquist,2.0,15.46,0.6853,0.68
+5.1.13,Resolution chart,4,tuned,1.2,16.48,0.7452,4.46
+5.1.13,Resolution chart,8,none,0.0,11.32,0.5625,56.84
+5.1.13,Resolution chart,8,nyquist,4.0,12.81,0.5346,2.42
+5.1.13,Resolution chart,8,tuned,2.4,13.05,0.5508,16.2
+4.2.03,Mandrill,2,none,0.0,22.47,0.7212,12.92
+4.2.03,Mandrill,2,nyquist,1.0,22.74,0.6346,0.25
+4.2.03,Mandrill,2,tuned,0.6,23.43,0.7208,3.09
+4.2.03,Mandrill,4,none,0.0,19.33,0.4429,25.89
+4.2.03,Mandrill,4,nyquist,2.0,20.68,0.3967,0.22
+4.2.03,Mandrill,4,tuned,1.0,20.93,0.4629,4.47
+4.2.03,Mandrill,8,none,0.0,18.06,0.3069,34.49
+4.2.03,Mandrill,8,nyquist,4.0,19.68,0.2901,0.17
+4.2.03,Mandrill,8,tuned,2.4,19.87,0.3117,2.0
+5.2.09,Aerial,2,none,0.0,27.2,0.8874,5.04
+5.2.09,Aerial,2,nyquist,1.0,25.7,0.8144,0.12
+5.2.09,Aerial,2,tuned,0.6,27.33,0.8783,1.29
+5.2.09,Aerial,4,none,0.0,21.53,0.6333,19.3
+5.2.09,Aerial,4,nyquist,2.0,21.74,0.5612,0.33
+5.2.09,Aerial,4,tuned,1.2,22.61,0.6326,3.16
+5.2.09,Aerial,8,none,0.0,18.21,0.4146,41.02
+5.2.09,Aerial,8,nyquist,4.0,19.33,0.3925,0.71
+5.2.09,Aerial,8,tuned,2.4,19.82,0.4261,6.13
+5.2.10,Stream and bridge,2,none,0.0,25.72,0.7966,3.8
+5.2.10,Stream and bridge,2,nyquist,1.0,25.42,0.7254,0.06
+5.2.10,Stream and bridge,2,tuned,0.6,26.48,0.7969,0.79
+5.2.10,Stream and bridge,4,none,0.0,21.54,0.5394,9.72
+5.2.10,Stream and bridge,4,nyquist,2.0,22.41,0.4822,0.1
+5.2.10,Stream and bridge,4,tuned,1.2,23.03,0.5469,1.08
+5.2.10,Stream and bridge,8,none,0.0,18.75,0.35,18.37
+5.2.10,Stream and bridge,8,nyquist,4.0,20.19,0.3267,0.16
+5.2.10,Stream and bridge,8,tuned,2.4,20.58,0.3567,1.57
+5.3.02,Airport,2,none,0.0,28.49,0.7876,4.55
+5.3.02,Airport,2,nyquist,1.0,27.9,0.7418,0.07
+5.3.02,Airport,2,tuned,0.6,29.2,0.7998,0.87
+5.3.02,Airport,4,none,0.0,23.83,0.5729,13.58
+5.3.02,Airport,4,nyquist,2.0,24.33,0.5434,0.2
+5.3.02,Airport,4,tuned,1.2,25.08,0.5923,1.94
+5.3.02,Airport,8,none,0.0,20.91,0.4393,26.11
+5.3.02,Airport,8,nyquist,4.0,22.21,0.4374,0.27
+5.3.02,Airport,8,tuned,2.4,22.61,0.4552,2.75

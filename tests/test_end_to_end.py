@@ -59,7 +59,8 @@ def test_full_run(workspace, monkeypatch, capsys):
     results = workspace / "results"
     for name in ("dataset_summary.csv", "sample_images.png", "sigma_sweep.csv", "sigma_tuned.csv",
                  "metrics_by_image.csv", "metrics_summary.csv", "sigma_curves.png",
-                 "spectra_5.1.13.png", "moire_examples.png"):
+                 "metrics_summary_without_ruler.csv", "ruler_grid_position.csv",
+                 "spectra_5.1.13.png", "moire_examples.png", "report_figure.png"):
         assert (results / name).stat().st_size > 0, name
     with open(results / "metrics_by_image.csv", encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle))
