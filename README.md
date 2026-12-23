@@ -4,19 +4,17 @@
 - **Course:** COM404 Computer Vision, Al-Farabi University, 2026–2027
 - **Lecturer:** Dr. Almuntadher Mahmood
 - **Lectures:** L1 (sampling, Nyquist, 2-D DFT) and L2 (Gaussian smoothing, convolution)
-
-> **Status:** the code and tests are complete. The measured results on the USC-SIPI images and `report/report.pdf` are not
-> added yet.
+- **Report:** [report/report.pdf](report/report.pdf) (2 pages)
 
 ## Problem
 
 Why do downsized photos show moiré patterns? This project measures how much aliasing appears when an image is
-down-sampled by 2, 4 and 8, and how well a Gaussian pre-filter prevents it. Success means a lower aliasing share and a
-higher PSNR and SSIM than plain down-sampling.
+down-sampled by 2, 4 and 8, and how well a Gaussian pre-filter prevents it. Success means a lower aliasing share than
+plain down-sampling, without a lower PSNR or SSIM after up-sampling back.
 
 ## Data
 
-- **Dataset:** [USC-SIPI Image Database, miscellaneous volume](https://sipi.usc.edu/database/database.php?volume=misc), about 12 MB
+- **Dataset:** [USC-SIPI Image Database, miscellaneous volume](https://sipi.usc.edu/database/database.php?volume=misc), a zip of about 11 MB
 - **Used here:** six images with fine patterns: ruler, resolution chart, mandrill, aerial, stream and bridge, airport
 - **Pre-processing:** conversion to 8-bit grey
 - **Split:** nothing is trained. When σ is tuned, the value for each image is chosen on the other five images
@@ -26,7 +24,7 @@ The file list and copyright notes are in [data/README.md](data/README.md).
 
 ## How to run
 
-Python 3.10 or newer. From a fresh clone:
+Tested with Python 3.13. From a fresh clone:
 
 ```bash
 python -m venv .venv
@@ -37,6 +35,7 @@ python data/download_data.py       # download the six images
 python src/prepare_data.py         # grey conversion, dataset table
 python src/train.py                # sigma study
 python src/evaluate.py             # final table and figures
+python src/generate_report.py      # report/report.pdf
 ```
 
 If the download is blocked, get `misc.zip` from the dataset page and run
@@ -66,6 +65,47 @@ frequency f above it folds to |1/s − f|. The most visible moiré comes from f 
 like a wide false stripe. The Gaussian gain is H(f) = exp(−2π²σ²f²). With **σ = s/2** the gain is 0.007 at 1/s and 0.29 at
 1/(2s), for every s. `src/train.py` also tests σ/s from 0 to 1.
 
+## Results
+
+Mean over the six images. The best value for each s is in bold.
+
+| s | Method | σ | PSNR (dB) | SSIM | Aliasing share (%) |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 2 | No filter (baseline) | – | 22.66 | 0.799 | 14.7 |
+| 2 | Nyquist σ = s/2 | 1 | 22.37 | 0.729 | **1.1** |
+| 2 | Tuned σ (leave-one-image-out) | 0.6 | **23.52** | **0.803** | 6.1 |
+| 4 | No filter (baseline) | – | 18.03 | 0.543 | 30.3 |
+| 4 | Nyquist σ = s/2 | 2 | 19.29 | 0.498 | **2.6** |
+| 4 | Tuned σ (leave-one-image-out) | 1 or 1.2 | **19.89** | **0.562** | 12.0 |
+| 8 | No filter (baseline) | – | 15.12 | 0.364 | 46.0 |
+| 8 | Nyquist σ = s/2 | 4 | 17.45 | 0.369 | **8.0** |
+| 8 | Tuned σ (leave-one-image-out) | 2.4 | **17.76** | **0.385** | 17.6 |
+
+![Resolution chart and its spectra before and after down-sampling](results/report_figure.png)
+
+*Resolution chart at s = 4. Without a filter (b), groups of three bars turn into one or two false bars. The Gaussian (c, d)
+removes most of the false bars, but the fine detail becomes grey.*
+
+- **The Nyquist σ = s/2 prevents aliasing best**, but it also blurs real detail. At s = 2 its PSNR is lower than with no
+  filter, and SSIM fell in 16 of 18 cases.
+- **The tuned σ, about 0.3s, has the highest PSNR and SSIM in the table.** It raised PSNR in all 18 cases but leaves more
+  aliasing. In the full sweep, mean PSNR peaks at 0.30s and mean SSIM at 0.20s to 0.25s.
+- **The ruler is an extreme case.** Its lines sit exactly on the sampling grid, so the result without a filter depends on
+  the first pixel kept ([ruler_grid_position.csv](results/ruler_grid_position.csv)). Means without the ruler are in
+  [metrics_summary_without_ruler.csv](results/metrics_summary_without_ruler.csv); the order of the methods is the same,
+  except for SSIM at s = 8.
+
+More outputs: [per-image table](results/metrics_by_image.csv), [all σ values](results/sigma_curves.png),
+[moiré close-ups for all six images](results/moire_examples.png), spectra of the
+[chart](results/spectra_5.1.13.png) and the [mandrill](results/spectra_4.2.03.png).
+
+## Limitations
+
+- Six images are few, and the ruler has a strong effect on the means.
+- The images are processed in grey only.
+- The Gaussian has no sharp cut-off: it lets some aliasing through and blurs some real detail. A windowed-sinc (Lanczos)
+  filter is the next step.
+
 ## Theory check on a synthetic pattern
 
 ![Synthetic rings before and after down-sampling](results/synthetic_zone_plate.png)
@@ -84,6 +124,8 @@ src/metrics.py           PSNR and SSIM
 src/features.py          FFT magnitude spectra
 src/train.py             sigma study (no learning, only parameter selection)
 src/evaluate.py          final tables and figures
+src/generate_report.py   two-page PDF report
+src/plotting.py          shared figure style
 src/demo_aliasing.py     synthetic demo
 tests/                   mathematical and end-to-end tests
 docs/STUDY_GUIDE.md      requirements, formulas and demo questions
@@ -97,6 +139,6 @@ docs/STUDY_GUIDE.md      requirements, formulas and demo questions
 - Keys, R. (1981). Cubic convolution interpolation for digital image processing. *IEEE Transactions on Acoustics, Speech,
   and Signal Processing*, 29(6), 1153–1160.
 - COM404 Computer Vision course notes, Lectures 1 and 2.
-- Libraries: NumPy, SciPy, Pillow, Matplotlib. scikit-image and pytest are used only for tests.
-- **AI assistance:** Claude (Anthropic) wrote the code, tests and documentation in this repository, following the CV-063
+- Libraries: NumPy, SciPy, Pillow, Matplotlib, ReportLab. scikit-image and pytest are used only for tests.
+- **AI assistance:** Claude (Anthropic) wrote the code, tests, documentation and report in this repository, following the CV-063
   brief.

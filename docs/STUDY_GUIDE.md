@@ -12,7 +12,7 @@
 | FFT magnitude before and after | Brief, results | `src/features.py` | `results/spectra_*.png` |
 | Visual examples of moiré | Brief, results | `plot_moire` in `src/evaluate.py` | `results/moire_examples.png` |
 | Baseline kept for comparison, no leakage | Assignment, §1 and §4 | methods `none`, `nyquist`, `tuned` | `test_tuning_never_uses_the_held_out_image` |
-| Two-page PDF, 11 pt, A4 | Assignment, §3 | `report/report.pdf` | not added yet |
+| Two-page PDF, 11 pt, A4 | Assignment, §3 | `src/generate_report.py`, `report/report.pdf` | the script stops if there are more than 2 pages |
 
 ## 2. Formulas
 
@@ -59,3 +59,20 @@ An image has 512 pixels per row and stripes with 120 cycles. Keep every 4th pixe
    small pixel k must return to position k·s, otherwise the shift lowers PSNR for the wrong reason.
 8. **Why mirror the image before the DFT split?** The DFT repeats the image. Without mirroring, the jump between the left
    and right borders would be counted as fine detail.
+
+## 5. Questions about the results
+
+1. **Did the Nyquist σ win?** It gives the least aliasing for every s (for example 30.3 % to 2.6 % at s = 4). It does not
+   give the best PSNR or SSIM, because it also weakens real detail below the limit (gain 0.29 at the limit).
+2. **Which σ would you use?** σ = s/2 when moiré must not show. About 0.3s when the picture must stay close to the
+   original.
+3. **Why is PSNR lower with the Nyquist σ at s = 2 (22.37 against 22.66 dB)?** Little content aliases at s = 2, so the
+   filter loses more real detail than the false detail it removes.
+4. **Why does the ruler get so dark at s = 8 without a filter?** Its lines are at pixels 0, 16, 32, ... and sampling keeps
+   0, 8, 16, ..., so every line is kept while most of the white between them is dropped. The mean falls from 227 to 88.
+   Starting at pixel 1 misses the grid lines, and the mean becomes 253.
+5. **Why does the ruler still show 44 % aliasing at s = 8 with the filter?** The line spacing is 16 pixels, so its frequency
+   is 1/16, exactly the new limit 1/(2·8). The Gaussian only reduces it to 0.29.
+6. **How was σ tuned without cheating?** For each image, σ is the value with the best mean PSNR on the other five images.
+7. **How do you know the code is right?** The tests check frequency folding against Question 1.3 of the notes, the Gaussian
+   gain against its formula, and PSNR and SSIM against scikit-image.

@@ -1,6 +1,6 @@
 """Get the six USC-SIPI images used in this project.
 
-    python data/download_data.py                  download misc.zip (about 12 MB)
+    python data/download_data.py                  download misc.zip (about 11 MB)
     python data/download_data.py --zip misc.zip   use an archive you already have
 
 Only the six images listed in src/config.py are extracted, into data/raw/.
